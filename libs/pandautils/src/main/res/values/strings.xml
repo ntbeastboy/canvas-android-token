@@ -127,6 +127,9 @@
     <string name="noDataConnection"> Please check your data connection and try again. </string>
     <string name="noApps">Your device doesn\'t have any applications installed that can handle this file.</string>
     <string name="noAppsShort">Cannot open</string>
+    <string name="pdfOpenedExternally">PDF opened in another app.</string>
+    <string name="openingPdfExternally">Opening PDF in another app...</string>
+    <string name="openPdfExternally">Open PDF</string>
     <string name="unexpectedErrorOpeningFile">An unexpected error occurred while trying to open the file.</string>
     <string name="unexpectedErrorDownloadingFile">An unexpected error occurred while trying to download the file.</string>
 
@@ -171,6 +174,10 @@
     <string name="noEventsSubtext">It looks like a great day to rest and relax.</string>
     <string name="noSubmission">No Submission</string>
     <string name="noSubmissionTeacher">This student doesn\'t have a submission yet.</string>
+    <string name="error_loading_submission">There was a problem loading this submission.</string>
+    <string name="comment">Comment</string>
+    <string name="comments">Comments</string>
+    <string name="send">Send</string>
     <string name="locked">Locked</string>
     <string name="lockedSubtext">This assignment is locked until %1$s at %2$s.</string>
     <string name="closedSubtext">This assignment was locked on %1$s at %2$s.</string>

@@ -20,88 +20,21 @@ package com.instructure.student.util
 import android.content.Context
 import android.net.Uri
 import androidx.annotation.IntegerRes
-import com.instructure.canvasapi2.utils.ApiPrefs
 import com.instructure.pandautils.features.shareextension.ShareFileSubmissionTarget
 import com.instructure.pandautils.loaders.OpenMediaAsyncTaskLoader
-import com.instructure.pandautils.utils.Const
+import com.instructure.pandautils.utils.PDFUtils
 import com.instructure.student.R
-import com.instructure.student.activity.CandroidPSPDFActivity
-import com.pspdfkit.Nutrient
-import com.pspdfkit.annotations.AnnotationType
-import com.pspdfkit.configuration.activity.PdfActivityConfiguration
-import com.pspdfkit.configuration.activity.ThumbnailBarMode
-import com.pspdfkit.configuration.page.PageFitMode
-import com.pspdfkit.configuration.page.PageScrollDirection
-import com.pspdfkit.preferences.PSPDFKitPreferences
-import com.pspdfkit.ui.PdfActivityIntentBuilder
-import com.pspdfkit.ui.special_mode.controller.AnnotationTool
 
 object FileUtils {
 
+    @Suppress("UNUSED_PARAMETER")
     fun showPdfDocument(
         uri: Uri,
         loadedMedia: OpenMediaAsyncTaskLoader.LoadedMedia,
         context: Context,
         submissionTarget: ShareFileSubmissionTarget? = null
     ) {
-        val annotationCreationList = listOf(
-                AnnotationTool.INK,
-                AnnotationTool.HIGHLIGHT,
-                AnnotationTool.STRIKEOUT,
-                AnnotationTool.SQUARE,
-                AnnotationTool.NOTE,
-                AnnotationTool.FREETEXT,
-                AnnotationTool.ERASER
-        )
-
-        val annotationEditList = listOf(
-            AnnotationType.INK,
-            AnnotationType.HIGHLIGHT,
-            AnnotationType.STRIKEOUT,
-            AnnotationType.SQUARE,
-            AnnotationType.NOTE,
-            AnnotationType.FREETEXT,
-            AnnotationType.NONE // Wee need this to enable the eraser
-        )
-        if (!PSPDFKitPreferences.get(context).isAnnotationCreatorSet) {
-            PSPDFKitPreferences.get(context).setAnnotationCreator(ApiPrefs.user?.shortName.orEmpty())
-        }
-
-        val pspdfActivityConfiguration: PdfActivityConfiguration
-
-        if (loadedMedia.isSubmission) {
-            // We don't want to allow users to edit for submission viewing
-            pspdfActivityConfiguration = PdfActivityConfiguration.Builder(context)
-                .scrollDirection(PageScrollDirection.HORIZONTAL)
-                .setThumbnailBarMode(ThumbnailBarMode.THUMBNAIL_BAR_MODE_PINNED)
-                .contentEditingEnabled(false)
-                .fitMode(PageFitMode.FIT_TO_WIDTH)
-                .build()
-        } else {
-            // Standard behavior
-            pspdfActivityConfiguration = PdfActivityConfiguration.Builder(context)
-                .scrollDirection(PageScrollDirection.HORIZONTAL)
-                .setDocumentInfoViewSeparated(false)
-                .enabledAnnotationTools(annotationCreationList)
-                .editableAnnotationTypes(annotationEditList)
-                .contentEditingEnabled(false)
-                .fitMode(PageFitMode.FIT_TO_WIDTH)
-                .build()
-        }
-
-        if (Nutrient.isOpenableUri(context, uri)) {
-            val intent = PdfActivityIntentBuilder
-                .fromUri(context, uri)
-                .configuration(pspdfActivityConfiguration)
-                .activityClass(CandroidPSPDFActivity::class.java)
-                .build()
-            intent.putExtra(Const.SUBMISSION_TARGET, submissionTarget)
-            context.startActivity(intent)
-        } else {
-            //If we still can't open this PDF, we will then attempt to pass it off to the user's pdfviewer
-            context.startActivity(loadedMedia.intent)
-        }
-
+        PDFUtils.openPdfExternally(context, uri)
     }
 
     @IntegerRes

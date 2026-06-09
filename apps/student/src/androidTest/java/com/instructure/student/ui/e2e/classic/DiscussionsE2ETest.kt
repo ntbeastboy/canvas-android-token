@@ -353,17 +353,8 @@ class DiscussionsE2ETest: StudentComposeTest() {
         Log.d(ASSERTION_TAG, "Assert that attachment icon is displayed.")
         assignmentDetailsPage.assertAttachmentIconDisplayed()
 
-        Log.d(STEP_TAG, "Click on attachment icon to view attachments.")
+        Log.d(STEP_TAG, "Click on attachment icon to open the PDF attachment externally.")
         assignmentDetailsPage.clickAttachmentIcon()
-
-        Log.d(ASSERTION_TAG, "Verify PDF viewer toolbar is displayed.")
-        assignmentDetailsPage.assertPdfViewerToolbarDisplayed()
-
-        Log.d(STEP_TAG, "Navigate back from PDF viewer to assignment details.")
-        Espresso.pressBack()
-
-        Log.d(ASSERTION_TAG, "Assert that we're back on the assignment details page.")
-        assignmentDetailsPage.assertAssignmentTitle(discussionWithCheckpointsTitle)
     }
 
     @E2E

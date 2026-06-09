@@ -46,13 +46,6 @@ allprojects {
         }
         mavenCentral()
         maven { url 'https://jitpack.io' }
-        maven {
-            credentials {
-                username pspdfMavenUser
-                password pspdfMavenPass
-            }
-            url 'https://my.nutrient.io/maven'
-        }
         maven { url "https://maven.google.com/" }
     }
 

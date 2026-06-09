@@ -977,16 +977,6 @@ class InboxE2ETest : TeacherComposeTest() {
         Log.d(ASSERTION_TAG, "Assert that the original message is still displayed.")
         inboxDetailsPage.assertMessageDisplayed(conversationBody)
 
-        Log.d(STEP_TAG, "Click on the PDF attachment to verify it can be opened.")
-        inboxDetailsPage.clickAttachment(pdfFileName)
-
-        Log.d(ASSERTION_TAG, "Assert that the PDF document view is displayed.")
-        inboxDetailsPage.assertPdfDocumentViewDisplayed()
-
-        Log.d(STEP_TAG, "Navigate back to conversation details and assert that the '${conversationSubject}' is displayed.")
-        Espresso.pressBack()
-        inboxDetailsPage.assertConversationSubject(conversationSubject)
-
         Log.d(STEP_TAG, "Navigate back to Inbox conversation list page.")
         Espresso.pressBack()
 

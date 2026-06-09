@@ -23,7 +23,6 @@ import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.instructure.canvasapi2.utils.AnalyticsEventConstants
 import com.instructure.canvasapi2.utils.ApiPrefs
-import com.instructure.canvasapi2.utils.Logger
 import com.instructure.canvasapi2.utils.MasqueradeHelper
 import com.instructure.canvasapi2.utils.RemoteConfigUtils
 import com.instructure.loginapi.login.tasks.LogoutTask
@@ -40,9 +39,6 @@ import com.instructure.teacher.BuildConfig
 import com.instructure.teacher.R
 import com.instructure.teacher.activities.InitActivity
 import com.instructure.teacher.tasks.TeacherLogoutTask
-import com.pspdfkit.Nutrient
-import com.pspdfkit.exceptions.InvalidNutrientLicenseException
-import com.pspdfkit.exceptions.NutrientInitializationFailedException
 
 abstract class BaseAppManager : com.instructure.canvasapi2.AppManager() {
 
@@ -73,14 +69,6 @@ abstract class BaseAppManager : com.instructure.canvasapi2.AppManager() {
         }
 
         ColorKeeper.defaultColor = getColorCompat(R.color.textDarkest)
-
-        try {
-            Nutrient.initialize(this, BuildConfig.PSPDFKIT_LICENSE_KEY)
-        } catch (e: NutrientInitializationFailedException) {
-            Logger.e("Current device is not compatible with Nutrient!")
-        } catch (e: InvalidNutrientLicenseException) {
-            Logger.e("Invalid or Trial Nutrient License!")
-        }
 
         MasqueradeHelper.masqueradeLogoutTask = Runnable {
             TeacherLogoutTask(

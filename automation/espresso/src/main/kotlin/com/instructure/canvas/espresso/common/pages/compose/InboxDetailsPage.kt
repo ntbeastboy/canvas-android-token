@@ -34,8 +34,6 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onParent
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
-import androidx.test.espresso.Espresso.onView
-import com.instructure.canvas.espresso.utils.withResourceIdContaining
 import com.instructure.canvasapi2.models.Conversation
 import com.instructure.espresso.assertDisplayed
 
@@ -202,15 +200,4 @@ class InboxDetailsPage(private val composeTestRule: ComposeTestRule) {
 
     }
 
-    // PDF viewer method for PSPDFKit toolbar verification
-    fun assertPdfViewerToolbarDisplayed() {
-        onView(withResourceIdContaining("pspdf__toolbar_main"))
-            .assertDisplayed()
-    }
-
-    // Verifies that the PSPDFKit document view is displayed
-    fun assertPdfDocumentViewDisplayed() {
-        onView(withResourceIdContaining("pdfFragmentContainer"))
-            .assertDisplayed()
-    }
 }

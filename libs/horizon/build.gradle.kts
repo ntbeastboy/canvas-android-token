@@ -73,8 +73,6 @@ dependencies {
     implementation(Libs.HILT_ANDROIDX_WORK)
     ksp(Libs.HILT_ANDROIDX_COMPILER)
 
-    implementation(Libs.NUTRIENT)
-
     implementation(Libs.ANDROIDX_ANNOTATION)
     implementation(Libs.ANDROIDX_APPCOMPAT)
     implementation(Libs.ANDROIDX_WEBKIT)

@@ -35,7 +35,6 @@ import com.instructure.canvasapi2.models.Course
 import com.instructure.canvasapi2.models.DiscussionTopicHeader
 import com.instructure.canvasapi2.models.GradeableStudentSubmission
 import com.instructure.canvasapi2.models.StudentAssignee
-import com.instructure.canvasapi2.utils.ApiPrefs
 import com.instructure.canvasapi2.utils.coerceAtLeast
 import com.instructure.canvasapi2.utils.pageview.PageView
 import com.instructure.canvasapi2.utils.pageview.PageViewUrlParam
@@ -87,7 +86,6 @@ import com.instructure.teacher.view.AudioPermissionGrantedEvent
 import com.instructure.teacher.view.TabSelectedEvent
 import com.instructure.teacher.view.VideoPermissionGrantedEvent
 import com.instructure.teacher.viewinterface.SpeedGraderView
-import com.pspdfkit.preferences.PSPDFKitPreferences
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.delay
 import org.greenrobot.eventbus.EventBus
@@ -137,9 +135,6 @@ class SpeedGraderActivity : BasePresenterActivity<SpeedGraderPresenter, SpeedGra
 
     private val viewModel: CommentLibraryViewModel by viewModels()
 
-    // Used in the SubmissionViewFragments in the ViewPager to handle issues with sliding panel
-    var isCurrentlyAnnotating = false
-
     private lateinit var adapter: SubmissionContentAdapter
 
     var hasCommentLibrarySuggestions = false
@@ -170,10 +165,6 @@ class SpeedGraderActivity : BasePresenterActivity<SpeedGraderPresenter, SpeedGra
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Set the PDF author, but only if it hasn't been set yet
-        if (!PSPDFKitPreferences.get(this).isAnnotationCreatorSet) {
-            PSPDFKitPreferences.get(this).setAnnotationCreator(ApiPrefs.user?.name)
-        }
 
         setContentView(binding.root)
 
@@ -213,7 +204,6 @@ class SpeedGraderActivity : BasePresenterActivity<SpeedGraderPresenter, SpeedGra
             override fun onPageScrollStateChanged(state: Int) {}
             override fun onPageScrolled(position: Int, positionOffset: Float, positionOffsetPixels: Int) {}
             override fun onPageSelected(position: Int) {
-                adapter.updateAnnotations(position)
                 previousSelection = currentSelection
                 currentSelection = position
                 adapter.onPageSelected(previousSelection, currentSelection)

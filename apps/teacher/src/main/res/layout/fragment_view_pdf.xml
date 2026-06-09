@@ -32,7 +32,37 @@
         android:id="@+id/pdfFragmentContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_below="@+id/toolbar"/>
+        android:layout_below="@+id/toolbar">
+
+        <LinearLayout
+            android:id="@+id/pdfStatusContainer"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <TextView
+                android:id="@+id/pdfStatusText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center"
+                android:text="@string/pdfOpenedExternally"
+                android:textColor="@color/textDarkest"
+                android:textSize="16sp" />
+
+            <Button
+                android:id="@+id/openPdfButton"
+                style="@style/ButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/openPdfExternally" />
+
+        </LinearLayout>
+
+    </FrameLayout>
 
     <com.instructure.pandautils.views.ProgressiveCanvasLoadingView
         android:id="@+id/pdfProgressBar"

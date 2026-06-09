@@ -44,7 +44,6 @@ import com.instructure.canvas.espresso.CanvasTest
 import com.instructure.canvas.espresso.utils.containsTextCaseInsensitive
 import com.instructure.canvas.espresso.utils.stringContainsTextCaseInsensitive
 import com.instructure.canvas.espresso.utils.waitForMatcherWithSleeps
-import com.instructure.canvas.espresso.utils.withResourceIdContaining
 import com.instructure.canvasapi2.models.Assignment
 import com.instructure.dataseeding.model.AssignmentApiModel
 import com.instructure.espresso.ModuleItemInteractions
@@ -349,12 +348,6 @@ open class AssignmentDetailsPage(val moduleItemInteractions: ModuleItemInteracti
         onView(withId(R.id.attachmentIcon))
             .scrollTo()
             .click()
-    }
-
-    // PDF viewer method for PSPDFKit toolbar verification
-    fun assertPdfViewerToolbarDisplayed() {
-        Espresso.onView(withResourceIdContaining("pspdf__toolbar_main"))
-            .assertDisplayed()
     }
 
     //OfflineMethod

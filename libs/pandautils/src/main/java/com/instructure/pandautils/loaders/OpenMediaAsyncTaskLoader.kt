@@ -63,7 +63,7 @@ class OpenMediaAsyncTaskLoader(context: Context, args: Bundle?) : AsyncTaskLoade
 
         var isUseOutsideApps = false
 
-        // Used to identify when we don't want to show annotations/etc for pspdfkit
+        // Used to identify submission context for PDF/file handling.
         var isSubmission = false
         var intent: Intent? = null
 
@@ -263,8 +263,7 @@ class OpenMediaAsyncTaskLoader(context: Context, args: Bundle?) : AsyncTaskLoade
             intent.setDataAndType(fileUri, resolvedType)
         }
 
-        // We know that we can always handle pdf intents with pspdfkit, so we don't want to error out here
-        if (!isIntentHandledByActivity(intent) && mimeType != "application/pdf") {
+        if (!isIntentHandledByActivity(intent)) {
             loadedMedia.errorMessage = R.string.noApps
             loadedMedia.errorType = ErrorType.NO_APPS
         } else {

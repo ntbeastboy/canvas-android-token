@@ -75,10 +75,6 @@
         tools:replace="android:supportsRtl"
         tools:overrideLibrary="com.instructure.canvasapi">
 
-        <meta-data
-            android:name="nutrient_automatic_initialize"
-            android:value="false" />
-
         <activity android:name="sdk.pendo.io.activities.PendoGateActivity" android:launchMode="singleInstance" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.VIEW"/>
@@ -88,7 +84,6 @@
             </intent-filter>
         </activity>
 
-        <!--Fun fact. LoginActivity is called that because activity-alias are not supported by pspdfkit, should be InitLoginActivity-->
         <activity
             android:name=".activity.LoginActivity"
             android:label="@string/student_app_name"
@@ -127,11 +122,6 @@
             android:label="@string/canvas"
             android:theme="@style/CanvasMaterialTheme_Default">
         </activity>
-
-        <activity
-            android:name=".activity.CandroidPSPDFActivity"
-            android:theme="@style/PSPDFKitTheme"
-            android:windowSoftInputMode="adjustNothing" />
 
         <activity android:name=".activity.PandaAvatarActivity"
             android:label="@string/pandaAvatar"

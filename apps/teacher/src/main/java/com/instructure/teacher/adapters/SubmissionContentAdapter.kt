@@ -65,10 +65,6 @@ class SubmissionContentAdapter(
         mStudentSubmissions.onEach { it.isCached = false }
     }
 
-    fun updateAnnotations(position: Int) {
-        mContentMap[position]?.updateAnnotations()
-    }
-
     fun onPageSelected(previousPosition: Int, position: Int) {
         mContentMap[previousPosition]?.pauseVideo()
     }

@@ -60,57 +60,34 @@
     <FrameLayout
         android:id="@+id/contentRoot"
         android:layout_width="match_parent"
-        android:layout_height="match_parent">
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        tools:visibility="visible">
 
-        <com.pspdfkit.ui.toolbar.ToolbarCoordinatorLayout
-            android:id="@+id/annotationToolbarLayout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
-
-        <com.pspdfkit.ui.inspector.PropertyInspectorCoordinatorLayout
-            android:id="@+id/inspectorCoordinatorLayout"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"/>
-
-        <ImageView
-            android:id="@+id/commentsButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
-            android:padding="10dp"
-            android:background="@drawable/bg_annotation_comments"
-            android:clickable="true"
-            android:contentDescription="@string/comments"
-            android:elevation="2dp"
-            android:visibility="gone"
-            android:tint="@color/white"
-            app:srcCompat="@drawable/ic_discussion"
-            tools:visibility="visible"
-            android:focusable="true" />
-
-        <FrameLayout
-            android:id="@+id/content"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:clipChildren="false"
-            android:clipToPadding="false"/>
+            android:gravity="center"
+            android:orientation="vertical"
+            android:padding="24dp">
 
-        <FrameLayout
-            android:id="@+id/loadingContainer"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="@color/backgroundLightest"
-            android:visibility="gone"
-            tools:visibility="visible">
-
-            <com.instructure.pandautils.views.ProgressiveCanvasLoadingView
-                android:id="@+id/progressBar"
+            <TextView
+                android:id="@+id/statusText"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                app:pclv_override_color="@color/login_teacherAppTheme"
-                app:pclv_progress="1"/>
+                android:gravity="center"
+                android:text="@string/pdfOpenedExternally"
+                android:textColor="@color/textDarkest"
+                android:textSize="16sp" />
 
-        </FrameLayout>
+            <Button
+                android:id="@+id/openPdfButton"
+                style="@style/ButtonStyle"
+                android:layout_width="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="@string/openPdfExternally" />
+
+        </LinearLayout>
 
     </FrameLayout>
 

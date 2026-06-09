@@ -73,25 +73,6 @@ open class SubmissionDetailsPage : BasePage(R.id.submissionDetails) {
 
     private val submissionCommentsRenderPage = SubmissionCommentsRenderPage()
 
-    fun assertPdfAnnotationSelected() {
-        waitForViewWithId(R.id.commentsButton).assertDisplayed()
-    }
-
-    fun clickSubmissionContentAtPosition(percentX: Float, percentY: Float) {
-        sleep(1000) // Sometimes the pdf/annotations aren't fully ready when we click
-        onViewWithId(R.id.submissionContent).perform(clickCoordinates(percentX, percentY))
-    }
-
-    fun openPdfComments() {
-        waitForViewWithId(R.id.commentsButton).click()
-    }
-
-    fun addFirstAnnotationComment(text: String) {
-        waitForViewWithId(R.id.commentsButton).click()
-        waitForViewWithId(R.id.freeTextInput).replaceText(text)
-        onView(containsTextCaseInsensitive("OK")).click()
-    }
-
     fun openComments() {
         commentsButton.click()
     }

@@ -23,7 +23,6 @@ import androidx.core.content.ContextCompat
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import com.instructure.canvasapi2.utils.Analytics
 import com.instructure.canvasapi2.utils.AnalyticsEventConstants
-import com.instructure.canvasapi2.utils.Logger
 import com.instructure.canvasapi2.utils.RemoteConfigUtils
 import com.instructure.pandautils.base.AppConfig
 import com.instructure.pandautils.base.AppConfigProvider
@@ -35,9 +34,6 @@ import com.instructure.pandautils.utils.filecache.FileCache
 import com.instructure.student.BuildConfig
 import com.instructure.student.R
 import com.instructure.student.activity.NavigationActivity
-import com.pspdfkit.Nutrient
-import com.pspdfkit.exceptions.InvalidNutrientLicenseException
-import com.pspdfkit.exceptions.NutrientInitializationFailedException
 
 abstract class BaseAppManager : com.instructure.canvasapi2.AppManager(), AnalyticsEventHandling {
 
@@ -58,8 +54,6 @@ abstract class BaseAppManager : com.instructure.canvasapi2.AppManager(), Analyti
 
         // Hold off on initializing this until we emit the user properties.
         RemoteConfigUtils.initialize()
-
-        initNutrient()
 
         if (BuildConfig.DEBUG) {
             FirebaseCrashlytics.getInstance().setCrashlyticsCollectionEnabled(false)
@@ -106,16 +100,6 @@ abstract class BaseAppManager : com.instructure.canvasapi2.AppManager(), Analyti
 
     override fun trackTiming(category: String?, name: String?, label: String?, duration: Long) {
 
-    }
-
-    private fun initNutrient() {
-        try {
-            Nutrient.initialize(this, BuildConfig.PSPDFKIT_LICENSE_KEY)
-        } catch (e: NutrientInitializationFailedException) {
-            Logger.e("Current device is not compatible with Nutrient!")
-        } catch (e: InvalidNutrientLicenseException) {
-            Logger.e("Invalid or Trial Nutrient License!")
-        }
     }
 
     override fun performLogoutOnAuthError() = Unit

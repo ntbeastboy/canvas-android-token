@@ -73,7 +73,6 @@ android {
 
         /* Add private data */
         PrivateData.merge(project, "teacher")
-        buildConfigField "String", "PSPDFKIT_LICENSE_KEY", "\"$pspdfkitLicenseKey\""
     }
 
     bundle {
@@ -227,7 +226,6 @@ dependencies {
     /* Modules */
     implementation project(path: ':login-api-2')
     implementation project(path: ':rceditor')
-    implementation project(path: ':annotations')
     implementation project(path: ':interactions')
 
     /* Kotlin */

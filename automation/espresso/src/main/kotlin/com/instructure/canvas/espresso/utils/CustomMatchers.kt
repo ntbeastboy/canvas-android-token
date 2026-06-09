@@ -440,7 +440,7 @@ class ImageViewDrawableMatcher(val resourceId: Int, val color: Int? = null) : Ty
 
 /**
  * Matches views whose resource ID contains the specified substring.
- * Useful for matching PSPDFKit (aka. Nutrient) or other third-party library views with dynamic resource IDs.
+ * Useful for matching third-party library views with dynamic resource IDs.
  */
 fun withResourceIdContaining(substring: String) = object : TypeSafeMatcher<View>() {
     override fun describeTo(description: Description) {

@@ -278,15 +278,6 @@ class OfflineDiscussionsE2ETest : StudentComposeTest() {
         Log.d(STEP_TAG, "Click on attachment icon to attempt to view the PDF attachment while offline.")
         assignmentDetailsPage.clickAttachmentIcon()
 
-        Log.d(ASSERTION_TAG, "Verify PDF viewer toolbar is displayed.")
-        assignmentDetailsPage.assertPdfViewerToolbarDisplayed()
-
-        Log.d(STEP_TAG, "Navigate back from PDF viewer to Assignment Details page.")
-        Espresso.pressBack()
-
-        Log.d(ASSERTION_TAG, "Assert that we're back on the Assignment Details page.")
-        assignmentDetailsPage.assertAssignmentTitle(discussionWithCheckpointsTitle)
-
         Log.d(STEP_TAG, "Click on 'View Discussion' button to navigate to the Discussion Details page.")
         assignmentDetailsPage.clickSubmit()
 
@@ -299,13 +290,7 @@ class OfflineDiscussionsE2ETest : StudentComposeTest() {
         Log.d(STEP_TAG, "Click on the attachment icon to view the PDF attachment from the Discussion Details page.")
         nativeDiscussionDetailsPage.clickAttachmentIcon()
 
-        Log.d(ASSERTION_TAG, "Verify PDF viewer toolbar is displayed.")
-        assignmentDetailsPage.assertPdfViewerToolbarDisplayed()
-
-        Log.d(STEP_TAG, "Navigate back from PDF viewer to Discussion Details page.")
-        Espresso.pressBack()
-
-        Log.d(ASSERTION_TAG, "Assert that we're back on the Discussion Details page.")
+        Log.d(ASSERTION_TAG, "Assert that we're still on the Discussion Details page.")
         nativeDiscussionDetailsPage.assertTitleText(discussionWithCheckpointsTitle)
     }
 

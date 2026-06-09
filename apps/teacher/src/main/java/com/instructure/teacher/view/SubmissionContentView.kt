@@ -17,10 +17,8 @@
 package com.instructure.teacher.view
 
 import android.annotation.SuppressLint
-import android.app.Activity
 import android.content.Context
 import android.net.Uri
-import android.util.TypedValue
 import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.MenuItem
@@ -40,20 +38,18 @@ import androidx.fragment.app.Fragment
 import androidx.fragment.app.FragmentActivity
 import androidx.fragment.app.FragmentManager
 import androidx.fragment.app.FragmentPagerAdapter
+import androidx.lifecycle.lifecycleScope
 import androidx.viewpager.widget.ViewPager
 import com.google.android.material.tabs.TabLayout
-import com.instructure.annotations.PdfSubmissionView
 import com.instructure.canvasapi2.managers.CanvaDocsManager
 import com.instructure.canvasapi2.managers.EnrollmentManager
 import com.instructure.canvasapi2.managers.FeaturesManager
 import com.instructure.canvasapi2.managers.SubmissionManager
-import com.instructure.canvasapi2.models.ApiValues
 import com.instructure.canvasapi2.models.Assignee
 import com.instructure.canvasapi2.models.Assignment
 import com.instructure.canvasapi2.models.Assignment.SubmissionType
 import com.instructure.canvasapi2.models.Attachment
 import com.instructure.canvasapi2.models.Course
-import com.instructure.canvasapi2.models.DocSession
 import com.instructure.canvasapi2.models.Enrollment
 import com.instructure.canvasapi2.models.GradeableStudentSubmission
 import com.instructure.canvasapi2.models.GroupAssignee
@@ -65,14 +61,12 @@ import com.instructure.canvasapi2.models.canvadocs.CanvaDocAnnotation
 import com.instructure.canvasapi2.models.toBaseUrl
 import com.instructure.canvasapi2.utils.ContextKeeper
 import com.instructure.canvasapi2.utils.DateHelper
-import com.instructure.canvasapi2.utils.Logger
 import com.instructure.canvasapi2.utils.Pronouns
 import com.instructure.canvasapi2.utils.exhaustive
 import com.instructure.canvasapi2.utils.validOrNull
 import com.instructure.canvasapi2.utils.weave.awaitApi
 import com.instructure.canvasapi2.utils.weave.catch
 import com.instructure.canvasapi2.utils.weave.tryWeave
-import com.instructure.interactions.router.Route
 import com.instructure.interactions.router.RouteContext
 import com.instructure.pandautils.activities.BaseViewMediaActivity
 import com.instructure.pandautils.binding.BindableSpinnerAdapter
@@ -96,6 +90,7 @@ import com.instructure.pandautils.features.speedgrader.content.UnsupportedConten
 import com.instructure.pandautils.features.speedgrader.content.UrlContent
 import com.instructure.pandautils.interfaces.ShareableFile
 import com.instructure.pandautils.utils.AssignmentUtils2
+import com.instructure.pandautils.utils.PDFUtils
 import com.instructure.pandautils.utils.PermissionUtils
 import com.instructure.pandautils.utils.ProfileUtils
 import com.instructure.pandautils.utils.ViewStyler
@@ -113,12 +108,10 @@ import com.instructure.pandautils.views.ExpandCollapseAnimation
 import com.instructure.pandautils.views.ProgressiveCanvasLoadingView
 import com.instructure.pandautils.views.RecordingMediaType
 import com.instructure.pandautils.views.ViewPagerNonSwipeable
-import com.instructure.teacher.PSPDFKit.AnnotationComments.AnnotationCommentListFragment
 import com.instructure.teacher.R
 import com.instructure.teacher.activities.SpeedGraderActivity
 import com.instructure.teacher.adapters.StudentContextFragment
 import com.instructure.teacher.databinding.ViewSubmissionContentBinding
-import com.instructure.teacher.dialog.NoInternetConnectionDialog
 import com.instructure.teacher.events.RationedBusEvent
 import com.instructure.teacher.fragments.SimpleWebViewFragment
 import com.instructure.teacher.fragments.SpeedGraderCommentsFragment
@@ -142,14 +135,9 @@ import com.instructure.teacher.utils.isTablet
 import com.instructure.teacher.utils.setAnonymousAvatar
 import com.instructure.teacher.utils.setupMenu
 import com.instructure.teacher.utils.transformForQuizGrading
-import com.pspdfkit.ui.PdfFragment
-import com.pspdfkit.ui.annotations.OnAnnotationCreationModeChangeListener
-import com.pspdfkit.ui.annotations.OnAnnotationEditingModeChangeListener
-import com.pspdfkit.ui.inspector.PropertyInspectorCoordinatorLayout
-import com.pspdfkit.ui.toolbar.ToolbarCoordinatorLayout
 import com.sothree.slidinguppanel.SlidingUpPanelLayout
 import kotlinx.coroutines.Job
-import okhttp3.ResponseBody
+import kotlinx.coroutines.launch
 import org.greenrobot.eventbus.EventBus
 import org.greenrobot.eventbus.Subscribe
 import org.greenrobot.eventbus.ThreadMode
@@ -165,22 +153,9 @@ class SubmissionContentView(
     private val assignment: Assignment,
     private val course: Course,
     var initialTabIndex: Int = 0
-) : PdfSubmissionView(context, courseId = course.id), OnAnnotationCreationModeChangeListener, OnAnnotationEditingModeChangeListener {
+) : FrameLayout(context) {
 
     private val binding: ViewSubmissionContentBinding
-
-    override val annotationToolbarLayout: ToolbarCoordinatorLayout
-        get() = binding.annotationToolbarLayout
-    override val inspectorCoordinatorLayout: PropertyInspectorCoordinatorLayout
-        get() = binding.inspectorCoordinatorLayout
-    override val commentsButton: ImageView
-        get() = binding.commentsButton
-    override val loadingContainer: FrameLayout
-        get() = binding.loadingContainer
-    override val progressBar: ProgressiveCanvasLoadingView
-        get() = binding.speedGraderProgressBar
-    override val progressColor: Int
-        get() = R.color.login_teacherAppTheme
 
     private var containerId: Int = 0
     private val assignee: Assignee get() = studentSubmission.assignee
@@ -188,11 +163,13 @@ class SubmissionContentView(
     private val bottomViewPager: ViewPagerNonSwipeable
 
     private var initJob: Job? = null
-    private var deleteJob: Job? = null
     private var studentAnnotationJob: Job? = null
+    private var pdfOpenJob: Job? = null
+    private var currentPdfUri: Uri? = null
 
     private var isCleanedUp = false
     private val activity: SpeedGraderActivity get() = context as SpeedGraderActivity
+    private val supportFragmentManager: FragmentManager get() = activity.supportFragmentManager
     private val gradeFragment by lazy { SpeedGraderGradeFragment.newInstance(rootSubmission, assignment, course, assignee) }
 
     val hasUnsavedChanges: Boolean
@@ -201,47 +178,18 @@ class SubmissionContentView(
     private var selectedSubmission: Submission? = null
     private var assignmentEnhancementsEnabled = false
 
-    override fun showNoInternetDialog() {
-        NoInternetConnectionDialog.show(supportFragmentManager)
-    }
-
-    override fun disableViewPager() {
-        activity.disableViewPager()
-    }
-
-    override fun enableViewPager() {
-        activity.enableViewPager()
-    }
-
-    override fun setIsCurrentlyAnnotating(boolean: Boolean) {
-        activity.isCurrentlyAnnotating = boolean
-    }
-
-    override fun showFileError() {
-        showMessageFragment(R.string.error_loading_files)
-    }
-
-    override fun showAnnotationComments(commentList: ArrayList<CanvaDocAnnotation>, headAnnotationId: String, docSession: DocSession, apiValues: ApiValues) {
-        val bundle = AnnotationCommentListFragment.makeBundle(commentList, headAnnotationId, docSession, apiValues, assignee.id)
-        //if isTablet, we need to prevent the sliding panel from moving opening all the way with the keyboard
-        if(context.isTablet) {
-            setIsCurrentlyAnnotating(true)
-        }
-        RouteMatcher.route(activity as FragmentActivity, Route(AnnotationCommentListFragment::class.java, null, bundle))
-    }
-
     @SuppressLint("CommitTransaction")
-    override fun setFragment(fragment: Fragment) {
+    private fun setFragment(fragment: Fragment) {
         if (!isCleanedUp && isAttachedToWindow) supportFragmentManager.beginTransaction().replace(containerId, fragment).commitNowAllowingStateLoss()
 
         //if we can share the content with another app, show the share icon
         binding.speedGraderToolbar.menu.findItem(R.id.menu_share).apply {
-            isVisible = fragment is ShareableFile || fragment is PdfFragment
+            isVisible = fragment is ShareableFile || currentPdfUri != null
             iconTintList = ContextCompat.getColorStateList(context, R.color.textDarkest)
         }
     }
 
-    override fun removeContentFragment() {
+    private fun removeContentFragment() {
         val contentFragment = supportFragmentManager.findFragmentById(containerId)
         if (contentFragment != null) {
             supportFragmentManager.beginTransaction().remove(contentFragment).commitAllowingStateLoss()
@@ -254,17 +202,9 @@ class SubmissionContentView(
 
         setLoading(true)
 
-        //if we have anonymous peer reviews we don't want the teacher to be able to annotate
-        if (assignment.isPeerReviews && assignment.anonymousPeerReviews) {
-            annotationToolbarLayout.setGone()
-            inspectorCoordinatorLayout.setGone()
-        }
-
         containerId = View.generateViewId()
         binding.content.id = containerId
         bottomViewPager = binding.bottomViewPager.apply { id = View.generateViewId() }
-
-        initializeSubmissionView()
 
         if (isAccessibilityEnabled(context)) {
             binding.slidingUpPanelLayout?.anchorPoint = 1.0f
@@ -386,13 +326,13 @@ class SubmissionContentView(
         super.onDetachedFromWindow()
         initJob?.cancel()
         studentAnnotationJob?.cancel()
+        pdfOpenJob?.cancel()
         bottomViewPager.adapter = null
         EventBus.getDefault().unregister(this)
     }
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) = with(binding) {
-        // Resize sliding panel and content, don't if keyboard based annotations are active or selected
-        if (oldh > 0 && oldh != h && !activity.isCurrentlyAnnotating && pdfFragment?.selectedAnnotations?.isEmpty() != false) {
+        if (oldh > 0 && oldh != h) {
             val newState = when {
                 context.isTablet -> slidingUpPanelLayout?.panelState ?: SlidingUpPanelLayout.PanelState.ANCHORED
                 h < oldh -> SlidingUpPanelLayout.PanelState.EXPANDED
@@ -620,10 +560,7 @@ class SubmissionContentView(
             R.id.menu_share -> {
                 (getCurrentFragment() as? ShareableFile)?.viewExternally()
 
-                //pdfs are a different type of fragment
-                if (pdfFragment != null) {
-                    pdfFragment?.document?.documentSource?.fileUri?.viewExternally(context, "application/pdf")
-                }
+                currentPdfUri?.let { PDFUtils.openPdfExternally(context, it) }
             }
         }
     }
@@ -656,23 +593,13 @@ class SubmissionContentView(
     }
 
     private fun setGradeableContent(content: GradeableContent) = with(binding) {
-        // Handle the existing PdfFragment if there is one
-        val currentFragment = getCurrentFragment()
-        if (currentFragment is PdfFragment) {
-            // Unregister listeners for the existing fragment
-            unregisterPdfFragmentListeners()
-        }
-
+        currentPdfUri = null
         topDivider?.setVisible(!(content is PdfContent))
 
         when (content) {
             is PdfContent -> {
-                if(content.url.contains("canvadoc")) {
-                    if(slidingUpPanelLayout?.panelState == SlidingUpPanelLayout.PanelState.ANCHORED) {
-                        // Attempt to reset the sliding panel to collapsed, so we don't render the pdf at anchored size
-                        slidingUpPanelLayout.panelState = SlidingUpPanelLayout.PanelState.COLLAPSED
-                    }
-                    handlePdfContent(content.url)
+                if (content.url.isNotBlank()) {
+                    openPdfContent(content.url)
                 } else {
                     showMessageFragment(R.string.pdfError)
                 }
@@ -707,12 +634,38 @@ class SubmissionContentView(
                         content.submissionId,
                         content.attempt.toString()
                     ).await().dataOrThrow
-                    handlePdfContent(canvaDocSession.canvadocsSessionUrl ?: "")
+                    openPdfContent(canvaDocSession.canvadocsSessionUrl ?: "")
                 } catch {
                     toast(R.string.errorLoadingSubmission)
                 }
             }
         }.exhaustive
+    }
+
+    private fun openPdfContent(url: String) {
+        pdfOpenJob?.cancel()
+        currentPdfUri = null
+        showMessageFragment(R.string.openingPdfExternally)
+
+        pdfOpenJob = activity.lifecycleScope.launch {
+            val uri = try {
+                PDFUtils.downloadPdf(context, url)
+            } catch (e: Exception) {
+                null
+            }
+
+            if (uri == null) {
+                showMessageFragment(R.string.pdfError)
+                return@launch
+            }
+
+            currentPdfUri = uri
+            if (PDFUtils.openPdfExternally(context, uri)) {
+                showMessageFragment(R.string.pdfOpenedExternally)
+            } else {
+                showMessageFragment(R.string.pdfError)
+            }
+        }
     }
 
     private fun showMessageFragment(@StringRes stringRes: Int) = showMessageFragment(resources.getString(stringRes))
@@ -736,21 +689,6 @@ class SubmissionContentView(
 
     fun pauseVideo() {
         (getCurrentFragment() as? ViewMediaFragment)?.pauseVideo()
-    }
-
-    override fun attachDocListener() {
-        if (!(assignment.anonymousPeerReviews && assignment.isPeerReviews)) {
-            // We don't need to do annotations if there are anonymous peer reviews
-            if(docSession.annotationMetadata?.canWrite() == true) {
-                if ((context as Activity).isTablet)
-                    pdfFragment?.setInsets(0, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 68f, context.resources.displayMetrics).toInt(), 0, 0)
-                else
-                    pdfFragment?.setInsets(0, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 60f, context.resources.displayMetrics).toInt(), 0, 0)
-            }
-            super.attachDocListener()
-        } else {
-            pdfFragment?.setInsets(0, TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_DIP, 4f, context.resources.displayMetrics).toInt(), 0, 0)
-        }
     }
 
     private fun setupSlidingPanel() = with(binding) {
@@ -779,8 +717,6 @@ class SubmissionContentView(
                         }
                         SlidingUpPanelLayout.PanelState.COLLAPSED -> {
                             submissionVersionsSpinner.isClickable = true
-                            //fix for rotating when the panel is collapsed
-                            pdfFragment?.notifyLayoutChanged()
                             postPanelEvent(newState, 0.0f)
                             contentRoot.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
                         }
@@ -968,16 +904,12 @@ class SubmissionContentView(
     //region event bus subscriptions
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onSwitchSubmission(event: SubmissionSelectedEvent) {
-        //close the annotations toolbar so it can be associated with new document
-        pdfFragment?.exitCurrentlyActiveMode()
         if (event.submission?.id == rootSubmission?.id) setSubmission(event.submission)
     }
 
     @Subscribe(threadMode = ThreadMode.MAIN)
     fun onSwitchAttachment(event: SubmissionFileSelectedEvent) {
         if (event.submissionId == rootSubmission?.id) {
-            //close the annotations toolbar so it can be associated with new document
-            pdfFragment?.exitCurrentlyActiveMode()
             setAttachmentContent(event.attachment)
         }
     }
@@ -988,58 +920,6 @@ class SubmissionContentView(
         //If we try to adjust the panels before contentRoot's height is determined, things don't work
         //This post works because we setup the panel before registering to the event
         binding.contentRoot.post { adjustPanelHeights(event.offset) }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onCommentTextFocused(event: CommentTextFocusedEvent) {
-        if (event.assigneeId == assignee.id) {
-            activity.isCurrentlyAnnotating = false
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onAnnotationCommentAdded(event: AnnotationCommentAdded) {
-        if (event.assigneeId == assignee.id) {
-            //add the comment to the hashmap
-            commentRepliesHashMap[event.annotation.inReplyTo]?.add(event.annotation)
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onAnnotationCommentEdited(event: AnnotationCommentEdited) {
-        if (event.assigneeId == assignee.id) {
-            //update the annotation in the hashmap
-            commentRepliesHashMap[event.annotation.inReplyTo]?.find { it.annotationId == event.annotation.annotationId }?.contents = event.annotation.contents
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onAnnotationCommentDeleted(event: AnnotationCommentDeleted) {
-        if (event.assigneeId == assignee.id) {
-            if (event.isHeadAnnotation) {
-                //we need to delete the entire list of comments from the hashmap
-                commentRepliesHashMap.remove(event.annotation.inReplyTo)
-                pdfFragment?.selectedAnnotations?.get(0)?.contents = ""
-                noteHinter?.notifyDrawablesChanged()
-            } else {
-                //otherwise just remove the comment
-                commentRepliesHashMap[event.annotation.inReplyTo]?.remove(event.annotation)
-            }
-        }
-    }
-
-    @Subscribe(threadMode = ThreadMode.MAIN)
-    fun onAnnotationCommentDeleteAcknowledged(event: AnnotationCommentDeleteAcknowledged) {
-        if (event.assigneeId == assignee.id) {
-            deleteJob = tryWeave {
-                for(annotation in event.annotationList) {
-                    awaitApi<ResponseBody> { CanvaDocsManager.deleteAnnotation(apiValues.sessionId, annotation.annotationId, apiValues.canvaDocsDomain, it) }
-                    commentRepliesHashMap[annotation.inReplyTo]?.remove(annotation)
-                }
-            } catch {
-                Logger.d("There was an error acknowledging the delete!")
-            }
-        }
     }
 
     @Subscribe
@@ -1076,10 +956,6 @@ class SubmissionFileSelectedEvent(val submissionId: Long, val attachment: Attach
 class QuizSubmissionGradedEvent(submission: Submission) : RationedBusEvent<Submission>(submission)
 class SlidingPanelAnchorEvent(val anchorPosition: SlidingUpPanelLayout.PanelState, val offset: Float)
 class CommentTextFocusedEvent(val assigneeId: Long)
-class AnnotationCommentAdded(val annotation: CanvaDocAnnotation, val assigneeId: Long)
-class AnnotationCommentEdited(val annotation: CanvaDocAnnotation, val assigneeId: Long)
-class AnnotationCommentDeleted(val annotation: CanvaDocAnnotation, val isHeadAnnotation: Boolean, val assigneeId: Long)
-class AnnotationCommentDeleteAcknowledged(val annotationList: List<CanvaDocAnnotation>, val assigneeId: Long)
 class TabSelectedEvent(val selectedTabIdx: Int)
 class UploadMediaCommentEvent(val file: File, val assignmentId: Long, val courseId: Long, val assigneeId: Long, val attemptId: Long?)
 

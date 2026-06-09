@@ -49,7 +49,6 @@ import com.instructure.student.BuildConfig
 import com.instructure.student.R
 import com.instructure.student.activity.LoginActivity
 import com.instructure.student.ui.pages.classic.AllCoursesPage
-import com.instructure.student.ui.pages.classic.AnnotationCommentListPage
 import com.instructure.student.ui.pages.classic.AnnouncementListPage
 import com.instructure.student.ui.pages.classic.BookmarkPage
 import com.instructure.student.ui.pages.classic.CanvasWebViewPage
@@ -113,7 +112,6 @@ abstract class StudentTest : CanvasTest() {
     /**
      * Required for auto complete of page objects within tests
      */
-    val annotationCommentListPage = AnnotationCommentListPage()
     val announcementListPage = AnnouncementListPage(Searchable(R.id.search, R.id.search_src_text, R.id.search_close_btn))
     val bookmarkPage = BookmarkPage()
     val canvasWebViewPage = CanvasWebViewPage()

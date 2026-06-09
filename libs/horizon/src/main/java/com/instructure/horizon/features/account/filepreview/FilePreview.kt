@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -36,6 +37,7 @@ import com.instructure.pandautils.compose.composables.ComposeEmbeddedWebViewCall
 import com.instructure.pandautils.compose.composables.filedetails.ImageFileContent
 import com.instructure.pandautils.compose.composables.filedetails.MediaFileContent
 import com.instructure.pandautils.utils.ThemePrefs
+import com.instructure.pandautils.utils.PDFUtils
 import com.instructure.pandautils.utils.getActivityOrNull
 import com.instructure.pandautils.utils.launchCustomTab
 
@@ -67,7 +69,9 @@ fun FilePreview(filePreviewUiState: FilePreviewUiState, modifier: Modifier = Mod
                 })
 
             is FilePreviewUiState.Pdf -> {
-                PdfPreview(documentUri = filePreviewUiState.uri, modifier = Modifier.fillMaxSize())
+                LaunchedEffect(filePreviewUiState.uri) {
+                    PDFUtils.openPdfExternally(context, filePreviewUiState.uri)
+                }
             }
             is FilePreviewUiState.WebView -> {
                 ComposeCanvasWebView(

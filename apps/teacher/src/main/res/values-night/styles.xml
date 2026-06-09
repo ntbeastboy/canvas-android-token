@@ -15,14 +15,4 @@
   ~
   -->
 <resources>
-
-    <style name="ContextualToolbarStyle">
-        <item name="pspdf__backgroundColor">@color/backgroundLightest</item>
-        <item name="pspdf__submenuBackgroundColor">@color/backgroundLightest</item>
-    </style>
-
-    <style name="ModalDialogStyle">
-        <item name="pspdf__titleBackground">@color/backgroundLightestElevated</item>
-    </style>
-
 </resources>

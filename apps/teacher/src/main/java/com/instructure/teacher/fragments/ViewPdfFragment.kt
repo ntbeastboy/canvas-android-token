@@ -40,10 +40,8 @@ import com.instructure.teacher.presenters.ViewPdfFragmentPresenter
 import com.instructure.teacher.router.RouteMatcher
 import com.instructure.teacher.utils.*
 import com.instructure.teacher.viewinterface.ViewPdfFragmentView
-import com.pspdfkit.configuration.PdfConfiguration
-import com.pspdfkit.configuration.page.PageScrollDirection
-import com.pspdfkit.ui.PdfFragment
 import com.instructure.pandautils.blueprint.PresenterFragment
+import com.instructure.pandautils.utils.PDFUtils
 import org.greenrobot.eventbus.EventBus
 
 @ScreenView(SCREEN_VIEW_VIEW_PDF)
@@ -56,7 +54,7 @@ class ViewPdfFragment : PresenterFragment<ViewPdfFragmentPresenter, ViewPdfFragm
     private var editableFile: EditableFile? by NullableParcelableArg()
     private var isInModulesPager by BooleanArg()
 
-    private val pdfConfiguration: PdfConfiguration = PdfConfiguration.Builder().scrollDirection(PageScrollDirection.VERTICAL).build()
+    private var downloadedPdfUri: Uri? = null
 
     override fun onPresenterPrepared(presenter: ViewPdfFragmentPresenter) = Unit
     override fun onRefreshFinished() = Unit
@@ -141,6 +139,7 @@ class ViewPdfFragment : PresenterFragment<ViewPdfFragmentPresenter, ViewPdfFragm
     override fun onReadySetGo(presenter: ViewPdfFragmentPresenter) { presenter.loadData(false) }
 
     override fun onLoadingStarted() {
+        binding.pdfStatusContainer.setGone()
         binding.pdfProgressBar.apply {
             setVisible()
             announceForAccessibility(getString(R.string.loading))
@@ -152,9 +151,12 @@ class ViewPdfFragment : PresenterFragment<ViewPdfFragmentPresenter, ViewPdfFragm
     }
 
     override fun onLoadingFinished(fileUri: Uri) {
+        downloadedPdfUri = fileUri
         binding.pdfProgressBar.setGone()
-        val newPdfFragment = PdfFragment.newInstance(fileUri, pdfConfiguration)
-        childFragmentManager.beginTransaction().replace(R.id.pdfFragmentContainer, newPdfFragment).commit()
+        binding.pdfStatusContainer.setVisible()
+        binding.pdfStatusText.setText(R.string.pdfOpenedExternally)
+        binding.openPdfButton.onClick { PDFUtils.openPdfExternally(requireContext(), fileUri) }
+        PDFUtils.openPdfExternally(requireContext(), fileUri)
     }
 
     override fun onLoadingError() {
