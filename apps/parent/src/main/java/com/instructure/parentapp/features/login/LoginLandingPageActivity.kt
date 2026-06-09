@@ -41,6 +41,10 @@ class LoginLandingPageActivity : BaseLoginLandingPageActivity() {
         return SignInActivity.createIntent(this, AccountDomain(url))
     }
 
+    override fun loginWithUserTokenIntent(): Intent {
+        return LoginWithTokenActivity.createIntent(this)
+    }
+
     override fun themeColor(): Int {
         return ContextCompat.getColor(this, R.color.login_parentAppTheme)
     }

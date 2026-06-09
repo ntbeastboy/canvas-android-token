@@ -85,6 +85,11 @@
             android:theme="@style/LoginFlowTheme.NoActionBar" />
 
         <activity
+            android:name=".features.login.LoginWithTokenActivity"
+            android:launchMode="singleTop"
+            android:theme="@style/LoginFlowTheme.NoActionBar" />
+
+        <activity
             android:name=".features.login.ParentLoginWithQRActivity"
             android:theme="@style/LoginFlowTheme.NoActionBar" />
 

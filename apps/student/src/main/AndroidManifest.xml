@@ -116,6 +116,10 @@
             android:theme="@style/LoginFlowTheme.NoActionBar"
             android:launchMode="singleTop"/>
 
+        <activity android:name=".activity.LoginWithTokenActivity"
+            android:theme="@style/LoginFlowTheme.NoActionBar"
+            android:launchMode="singleTop"/>
+
         <activity android:name=".activity.NavigationActivity"
             android:launchMode="singleTask"
             android:configChanges="orientation|screenSize"

@@ -50,6 +50,10 @@ class LoginLandingPageActivity : BaseLoginLandingPageActivity() {
         return SignInActivity.createIntent(this, AccountDomain(url))
     }
 
+    override fun loginWithUserTokenIntent(): Intent {
+        return LoginWithTokenActivity.createIntent(this)
+    }
+
     override fun appTypeName(): String {
         return ""
     }

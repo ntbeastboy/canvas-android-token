@@ -113,6 +113,18 @@
                 android:textAllCaps="false"
                 android:textColor="@color/textLightest" />
 
+            <TextView
+                android:id="@+id/userTokenLogin"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_marginTop="20dp"
+                android:background="@drawable/bg_button_rounded_outline"
+                android:foreground="?selectableItemBackground"
+                android:gravity="center"
+                android:text="@string/loginWithUserToken"
+                android:textAllCaps="false"
+                android:textColor="@color/textDarkest" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="48dp"

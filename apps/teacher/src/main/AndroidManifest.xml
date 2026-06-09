@@ -97,6 +97,10 @@
             android:theme="@style/LoginFlowTheme.NoActionBar"
             android:launchMode="singleTop"/>
 
+        <activity android:name=".activities.LoginWithTokenActivity"
+            android:theme="@style/LoginFlowTheme.NoActionBar"
+            android:launchMode="singleTop"/>
+
         <activity android:name=".activities.SplashActivity"
             android:launchMode="singleTask"
             android:theme="@style/LoginFlowTheme.Splash_Teacher"/>

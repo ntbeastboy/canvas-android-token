@@ -55,6 +55,16 @@
     <string name="authenticationRequired">Authentication Required</string>
     <string name="invalidEmailPassword">Invalid email or password</string>
     <string name="login">Log In</string>
+    <string name="loginWithUserToken">Login with user token</string>
+    <string name="loginWithTokenInstructions">Enter your Canvas URL and a user-generated access token.</string>
+    <string name="canvasUrl">Canvas URL</string>
+    <string name="canvasUrlHint">https://canvas.example.edu</string>
+    <string name="userToken">User token</string>
+    <string name="userTokenHint">Paste access token</string>
+    <string name="loginWithTokenInvalidUrl">Enter a valid Canvas URL.</string>
+    <string name="loginWithTokenMissingToken">Enter a user token.</string>
+    <string name="loginWithTokenInvalid">Unable to log in with that URL and token.</string>
+    <string name="loginWithTokenUnauthorized">Canvas rejected this token. Check that it is active and copied correctly.</string>
     <string name="logout">Log Out</string>
     <string name="matchingSchools">Matching Schools</string>
 

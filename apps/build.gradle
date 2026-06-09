@@ -88,6 +88,11 @@ task assembleAllApps() {
     dependsOn ':teacher:assembleDevDebug'
 }
 
+tasks.named('wrapper', org.gradle.api.tasks.wrapper.Wrapper) {
+    scriptFile = file('../gradle/gradlew')
+    jarFile = file('../gradle/gradle/wrapper/gradle-wrapper.jar')
+}
+
 apply from: '../gradle/jacoco.gradle'
 
 configurations.configureEach {

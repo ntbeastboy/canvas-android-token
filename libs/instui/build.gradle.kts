@@ -48,9 +48,11 @@ android {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+}
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_17.toString()
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 
@@ -73,21 +75,21 @@ dependencies {
  * 2. Downloads tokens from instructure-ui repository
  * 3. Generates Kotlin files using Style Dictionary
  */
+val installInstUITokenDependencies by tasks.registering(Exec::class) {
+    group = "build"
+    description = "Installs npm dependencies for InstUI token generation"
+    workingDir = file("scripts")
+    commandLine("npm", "install")
+    onlyIf {
+        !file("scripts/node_modules").exists()
+    }
+}
+
 tasks.register<Exec>("generateInstUITokens") {
     group = "build"
     description = "Downloads InstUI tokens and generates Kotlin primitives for Compose"
     workingDir = file("scripts")
 
-    doFirst {
-        // Ensure npm dependencies are installed
-        if (!file("scripts/node_modules").exists()) {
-            println("Installing npm dependencies...")
-            exec {
-                workingDir = file("scripts")
-                commandLine("npm", "install")
-            }
-        }
-    }
-
+    dependsOn(installInstUITokenDependencies)
     commandLine("npm", "run", "build")
 }

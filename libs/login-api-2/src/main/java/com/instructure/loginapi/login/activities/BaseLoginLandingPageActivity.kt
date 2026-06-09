@@ -82,6 +82,8 @@ abstract class BaseLoginLandingPageActivity : BaseCanvasActivity() {
 
     protected abstract fun beginCanvasNetworkFlow(url: String): Intent
 
+    protected abstract fun loginWithUserTokenIntent(): Intent
+
     @ColorInt
     protected abstract fun themeColor(): Int
 
@@ -128,6 +130,14 @@ abstract class BaseLoginLandingPageActivity : BaseCanvasActivity() {
                 val intent = beginCanvasNetworkFlow(URL_CANVAS_NETWORK)
                 intent.putExtra(Const.CANVAS_LOGIN, canvasLogin)
                 startActivity(intent)
+            } else {
+                NoInternetConnectionDialog.show(supportFragmentManager)
+            }
+        }
+
+        userTokenLogin.onClick {
+            if (APIHelper.hasNetworkConnection()) {
+                startActivity(loginWithUserTokenIntent())
             } else {
                 NoInternetConnectionDialog.show(supportFragmentManager)
             }
